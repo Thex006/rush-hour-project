@@ -1,0 +1,12 @@
+# Maven build output
+target/
+# Local H2 database file and game logs (created when the program runs)
+data/
+logs/
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
