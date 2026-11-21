@@ -1,0 +1,9 @@
+# Default two-player level, 6 rows x 12 columns
+# A = human hero (exits right), B = machine hero (exits left)
+# '.' = empty cell, any other letter = a vehicle
+....C......K
+....C..DDD.K
+.AA.C....E.K
+J.FFF.G..EBB
+J.....G.H...
+..II....H...
