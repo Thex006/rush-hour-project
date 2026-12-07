@@ -1,5 +1,8 @@
 # Two-player Rush Hour
 
+**Author:** Thierry Onuoha  
+**Neptun code:** FBZQDC
+
 A Java console program for the two-player Rush Hour game. It has:
 
 - a **board editor** (create a board, add and remove vehicles, load level files),
