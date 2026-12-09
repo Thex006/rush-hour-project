@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>rushhour</groupId>
-    <artifactId>rush-hour</artifactId>
+    <artifactId>RushHour</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
     <name>Two-player Rush Hour</name>
@@ -14,7 +14,7 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <main.class>rushhour.Main</main.class>
+        <main.class>rushhour.ui.RushHourApplication</main.class>
     </properties>
 
     <dependencies>
@@ -91,6 +91,7 @@
                 <version>3.6.3</version>
                 <configuration>
                     <show>private</show>
+                    <doclint>all,-missing</doclint>
                 </configuration>
             </plugin>
         </plugins>

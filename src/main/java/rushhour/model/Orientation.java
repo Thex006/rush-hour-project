@@ -1,22 +1,11 @@
 package rushhour.model;
 
-/**
- * The fixed axis of a vehicle. A vehicle never rotates, so its orientation
- * is decided once, when the vehicle is created.
- */
+/** The fixed axis of a vehicle. */
 public enum Orientation {
-    /** The vehicle lies along a row and moves left or right. */
     HORIZONTAL,
-    /** The vehicle lies along a column and moves up or down. */
     VERTICAL;
 
-    /**
-     * Parses the short form used in commands and files.
-     *
-     * @param text "h" / "horizontal" or "v" / "vertical" (case does not matter)
-     * @return the matching orientation
-     * @throws IllegalArgumentException if the text is not a known orientation
-     */
+    /** Parses the short form used in commands and files. */
     public static Orientation parse(String text) {
         String t = text.trim().toLowerCase();
         if (t.equals("h") || t.equals("horizontal")) {

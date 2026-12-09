@@ -1,0 +1,37 @@
+package rushhour.ui;
+
+import java.util.List;
+
+import rushhour.model.Move;
+
+/** Command "moves": List all your legal moves in the current game. */
+public class MovesCommand implements Command {
+
+    /** Returns "moves". */
+    @Override
+    public String getName() {
+        return "moves";
+    }
+
+    /** Returns the usage text. */
+    @Override
+    public String getUsage() {
+        return "moves";
+    }
+
+    /** Returns the one-line description. */
+    @Override
+    public String getDescription() {
+        return "List all your legal moves in the current game.";
+    }
+
+    /** Prints every legal move of the player to move. */
+    @Override
+    public void execute(String[] args, Session session) {
+        List<Move> moves = session.requireGame().legalMovesForCurrentPlayer();
+        session.getOut().println(moves.size() + " legal moves:");
+        for (Move move : moves) {
+            session.getOut().println("  move " + move);
+        }
+    }
+}

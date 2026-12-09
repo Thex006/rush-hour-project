@@ -9,8 +9,8 @@ A Java console program for the two-player Rush Hour game. It has:
 - **game play**: you (hero car **A**) against a machine (hero car **B**) that picks a random move,
 - **saving boards** in a local relational database (H2, through plain JDBC),
 - a **game log** (SLF4J + Logback, file `logs/rushhour.log`),
-- **105 JUnit 5 tests** for the game logic, file loading, database and commands,
-- **JavaDoc** on every class, method and field (`mvn javadoc:javadoc` gives no warnings).
+- **106 JUnit 5 tests** for the game logic, file loading, database and commands,
+- **JavaDoc** on every class and method (`mvn javadoc:javadoc`).
 
 ## Requirements
 
@@ -18,15 +18,15 @@ A Java console program for the two-player Rush Hour game. It has:
 - Maven 3.6 or newer
 
 Nothing else needs to be installed. The database is an embedded H2 file that is
-created automatically in `data/` the first time you run the program.
+created automatically (`rushhour.mv.db`) the first time you run the program.
 
 ## Build, test, run
 
 ```bash
 mvn test                 # run all tests
 mvn package              # compile, test, and build the runnable jar
-java -jar target/rush-hour-1.0-jar-with-dependencies.jar                     # default level
-java -jar target/rush-hour-1.0-jar-with-dependencies.jar levels/small.txt    # level from a file
+java -jar target/RushHour-1.0-jar-with-dependencies.jar                     # default level
+java -jar target/RushHour-1.0-jar-with-dependencies.jar levels/small.txt    # level from a file
 mvn exec:java            # or run straight from Maven
 mvn javadoc:javadoc      # developer documentation in target/reports/apidocs/index.html
 ```
@@ -98,7 +98,6 @@ AA.C....
 
 ```
 rushhour
-├── Main                    builds the objects and starts the console
 ├── model                   the data: what is on the board
 │   ├── Board               N x M grid + vehicles; keeps itself consistent (no overlap, inside grid)
 │   ├── Vehicle             immutable: id, orientation, length, top-left position
@@ -107,33 +106,38 @@ rushhour
 │   ├── Orientation         HORIZONTAL / VERTICAL
 │   ├── Direction           LEFT / RIGHT / UP / DOWN with axis and sign
 │   └── PlayerSide          HUMAN (hero A, exits right) / MACHINE (hero B, exits left)
-├── game                    the rules and the game flow
+├── engine                  the rules and the game flow
 │   ├── GameRules           is a move legal? is it a winning move? list all legal moves
-│   ├── Game                turn order, applying moves, winner, game log
+│   ├── Game                turn order, applying moves, winner
 │   └── IllegalMoveException
-├── player                  how the machine chooses (Strategy pattern)
+├── ai                      how the machine chooses (Strategy pattern)
 │   ├── MoveStrategy        interface
 │   ├── RandomMoveStrategy  uniform random choice (the required opponent)
 │   └── GreedyMoveStrategy  wins at once if it can, otherwise random (optional)
-├── io                      level files
+├── loader                  level files
 │   ├── LevelParser         text picture <-> Board
 │   ├── BoardFactory        default board, board from file, fallback to default (Factory)
 │   └── LevelFormatException
-├── db                      database (DAO pattern)
+├── database                saved boards (DAO pattern)
 │   ├── BoardDao            interface: save, findById, findAll, delete
 │   ├── JdbcBoardDao        SQL with JDBC, tables boards + vehicles
 │   ├── SavedBoard          one row of the "list" output
 │   └── DataAccessException
-└── cli                     the command interface (Command pattern)
+├── logging
+│   └── GameLogger          writes the game log
+├── editor                  the board editor commands: new, add, remove, load, export, save, list, open
+└── ui                      the command interface (Command pattern)
+    ├── RushHourApplication main method: builds the objects and starts the console
     ├── ConsoleApp          reads a line, finds the command, runs it, prints errors
     ├── Command             interface
     ├── Session             shared state: editor board, running game, services
     ├── BoardPrinter        draws the board with coordinates and exits
-    └── commands/           one small class per command (MoveCommand, SaveCommand, ...)
+    ├── Args                checks the words typed after a command
+    └── *Command            the other commands: help, show, ai, play, move, moves, resign, exit
 ```
 
-Dependencies only point "inwards": `cli` uses `game`, `io`, `db` and `model`;
-`game` uses `model` and `player`; `model` uses nothing else. So the game logic can be
+`ui` and `editor` use the other packages; `engine` uses `model`, `ai` and `logging`;
+`model` uses nothing else. So the game logic can be
 tested without the console or the database.
 
 ### Database schema
@@ -152,10 +156,10 @@ one `vehicles` row per vehicle in a single transaction.
 
 | Pattern | Where | Why |
 |---|---|---|
-| **Command** | `cli/Command.java`, `cli/commands/*`, `cli/ConsoleApp.java` | Each console command is an object with `execute()`. `ConsoleApp` keeps them in a `Map` by name, so there is no long `if/else`. A new command = a new class + one `register` line. |
-| **Strategy** | `player/MoveStrategy.java`, `RandomMoveStrategy`, `GreedyMoveStrategy` | `Game` only knows the interface. The machine's behaviour can be swapped (`ai greedy`) without changing `Game`. Tests plug in fixed strategies to get repeatable games. |
-| **DAO** (Data Access Object) | `db/BoardDao.java`, `db/JdbcBoardDao.java` | All SQL is in one class behind an interface. The rest of the program never sees JDBC. |
-| **Factory** (bonus) | `io/BoardFactory.java` | One place decides how to create a starting board (default, from file, fallback). |
+| **Command** | `ui/Command.java`, the `*Command` classes in `ui` and `editor`, `ui/ConsoleApp.java` | Each console command is an object with `execute()`. `ConsoleApp` keeps them in a `Map` by name, so there is no long `if/else`. A new command = a new class + one `register` line. |
+| **Strategy** | `ai/MoveStrategy.java`, `RandomMoveStrategy`, `GreedyMoveStrategy` | `Game` only knows the interface. The machine's behaviour can be swapped (`ai greedy`) without changing `Game`. Tests plug in fixed strategies to get repeatable games. |
+| **DAO** (Data Access Object) | `database/BoardDao.java`, `database/JdbcBoardDao.java` | All SQL is in one class behind an interface. The rest of the program never sees JDBC. |
+| **Factory** (bonus) | `loader/BoardFactory.java` | One place decides how to create a starting board (default, from file, fallback). |
 
 ## Logging
 
@@ -167,16 +171,16 @@ The configuration is in `src/main/resources/logback.xml`.
 Example:
 
 ```
-2026-11-21 10:15:02 INFO  Game - New game started on a 4x8 board with 3 vehicles, strategy=random
-2026-11-21 10:15:09 INFO  Game - Move 1 by HUMAN: C down 2
-2026-11-21 10:15:09 INFO  Game - Move 2 by MACHINE: B left 1
-2026-11-21 10:15:14 INFO  Game - Move 3 by HUMAN: A right 9 -> hero leaves the board
-2026-11-21 10:15:14 INFO  Game - Game over, winner: HUMAN after 3 moves
+2026-11-21 10:15:02 INFO  GameLogger - New game started on a 4x8 board with 3 vehicles, strategy=random
+2026-11-21 10:15:09 INFO  GameLogger - Move 1 by HUMAN: C down 2
+2026-11-21 10:15:09 INFO  GameLogger - Move 2 by MACHINE: B left 1
+2026-11-21 10:15:14 INFO  GameLogger - Move 3 by HUMAN: A right 9
+2026-11-21 10:15:14 INFO  GameLogger - Game over, winner: HUMAN after 3 moves
 ```
 
 ## Tests
 
-`mvn test` runs 105 tests in `src/test/java`:
+`mvn test` runs 106 tests in `src/test/java`:
 
 | Test class | What it checks |
 |---|---|
@@ -187,7 +191,9 @@ Example:
 | `StrategyTest` | Random choice is always legal, uniform (60,000 draws), repeatable with a seed; greedy wins when it can |
 | `LevelParserTest`, `BoardFactoryTest` | Valid/invalid level files, round trip, fallback to the default |
 | `JdbcBoardDaoTest` | Save/load round trip, list, delete with cascade (in-memory H2) |
-| `ConsoleAppTest` | Commands typed as text: editing, saving, playing, errors |
+| `EditorCommandsTest` | Editor commands typed as text: building, saving and opening boards |
+| `GameLoggerTest` | The log messages for moves and the winner |
+| `ConsoleAppTest` | The other commands typed as text: playing, errors |
 
 ## Interpretation choices
 

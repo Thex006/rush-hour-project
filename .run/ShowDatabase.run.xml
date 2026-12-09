@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ShowDatabase" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="org.h2.tools.Shell" />
+    <module name="RushHour" />
+    <option name="PROGRAM_PARAMETERS" value="-url jdbc:h2:./rushhour;AUTO_SERVER=TRUE -user sa -sql &quot;SELECT * FROM boards; SELECT * FROM vehicles&quot;" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

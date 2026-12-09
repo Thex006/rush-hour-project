@@ -5,12 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-/**
- * Tests for the small enums {@link Orientation}, {@link Direction} and {@link PlayerSide}.
- */
+/** Tests for the small enums Orientation, Direction and PlayerSide. */
 class EnumsTest {
 
-    /** Orientation accepts short and long names in any case. */
     @Test
     void parsesOrientation() {
         assertEquals(Orientation.HORIZONTAL, Orientation.parse("h"));
@@ -19,7 +16,6 @@ class EnumsTest {
         assertThrows(IllegalArgumentException.class, () -> Orientation.parse("x"));
     }
 
-    /** Direction accepts short and long names. */
     @Test
     void parsesDirection() {
         assertEquals(Direction.LEFT, Direction.parse("l"));
@@ -29,17 +25,18 @@ class EnumsTest {
         assertThrows(IllegalArgumentException.class, () -> Direction.parse("north"));
     }
 
-    /** Each direction has the right axis and sign, and of() finds it back. */
     @Test
     void directionAxisAndSign() {
-        for (Direction d : Direction.values()) {
-            assertEquals(d, Direction.of(d.getOrientation(), d.getSign()));
-        }
-        assertEquals(-1, Direction.LEFT.getSign());
+        assertEquals(Orientation.HORIZONTAL, Direction.LEFT.getOrientation());
+        assertEquals(Orientation.HORIZONTAL, Direction.RIGHT.getOrientation());
+        assertEquals(Orientation.VERTICAL, Direction.UP.getOrientation());
         assertEquals(Orientation.VERTICAL, Direction.DOWN.getOrientation());
+        assertEquals(-1, Direction.LEFT.getSign());
+        assertEquals(1, Direction.RIGHT.getSign());
+        assertEquals(-1, Direction.UP.getSign());
+        assertEquals(1, Direction.DOWN.getSign());
     }
 
-    /** Human owns A and exits right; machine owns B and exits left. */
     @Test
     void playerSides() {
         assertEquals('A', PlayerSide.HUMAN.getHeroId());

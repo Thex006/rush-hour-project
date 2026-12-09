@@ -10,19 +10,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * Tests for {@link Board}: size, adding/removing/moving vehicles and consistency checks.
- */
+/** Tests for Board: size, adding/removing/moving vehicles and consistency checks. */
 class BoardTest {
     private Board board;
 
-    /** A fresh empty 6x12 board before each test. */
     @BeforeEach
     void setUp() {
         board = new Board(6, 12);
     }
 
-    /** Invalid sizes are rejected. */
     @Test
     void rejectsInvalidSize() {
         assertThrows(IllegalArgumentException.class, () -> new Board(0, 5));
@@ -30,7 +26,6 @@ class BoardTest {
         assertThrows(IllegalArgumentException.class, () -> new Board(5, 27));
     }
 
-    /** A non-square board keeps rows and columns apart. */
     @Test
     void rowsAndColumnsAreSeparate() {
         assertEquals(6, board.getRows());
@@ -40,7 +35,6 @@ class BoardTest {
         assertFalse(board.isInside(-1, 0));
     }
 
-    /** An added vehicle can be found by id and by cell. */
     @Test
     void addAndFindVehicle() {
         Vehicle c = new Vehicle('C', Orientation.VERTICAL, 3, 0, 4);
@@ -53,14 +47,12 @@ class BoardTest {
         assertTrue(board.isEmpty(3, 4));
     }
 
-    /** isEmpty is false outside the board. */
     @Test
     void outsideIsNotEmpty() {
         assertFalse(board.isEmpty(6, 0));
         assertFalse(board.isEmpty(0, -1));
     }
 
-    /** Vehicles that stick out of the board are rejected. */
     @Test
     void rejectsVehicleOutsideBoard() {
         assertThrows(IllegalArgumentException.class,
@@ -71,7 +63,6 @@ class BoardTest {
                 () -> board.addVehicle(new Vehicle('C', Orientation.VERTICAL, 2, -1, 0)));
     }
 
-    /** Overlapping vehicles are rejected and the board is unchanged. */
     @Test
     void rejectsOverlap() {
         board.addVehicle(new Vehicle('C', Orientation.VERTICAL, 3, 0, 4));
@@ -80,7 +71,6 @@ class BoardTest {
         assertFalse(board.hasVehicle('D'));
     }
 
-    /** Two vehicles with the same id are rejected. */
     @Test
     void rejectsDuplicateId() {
         board.addVehicle(new Vehicle('C', Orientation.VERTICAL, 2, 0, 0));
@@ -88,7 +78,6 @@ class BoardTest {
                 () -> board.addVehicle(new Vehicle('C', Orientation.VERTICAL, 2, 0, 5)));
     }
 
-    /** Hero cars must be horizontal because their exits are on the left/right edge. */
     @Test
     void rejectsVerticalHero() {
         assertThrows(IllegalArgumentException.class,
@@ -97,7 +86,6 @@ class BoardTest {
                 () -> board.addVehicle(new Vehicle('B', Orientation.VERTICAL, 2, 0, 0)));
     }
 
-    /** Removing a vehicle frees its cells; removing a missing one fails. */
     @Test
     void removeVehicle() {
         board.addVehicle(new Vehicle('C', Orientation.HORIZONTAL, 2, 0, 0));
@@ -106,7 +94,6 @@ class BoardTest {
         assertThrows(IllegalArgumentException.class, () -> board.removeVehicle('C'));
     }
 
-    /** moveVehicle changes the position. */
     @Test
     void moveVehicle() {
         board.addVehicle(new Vehicle('C', Orientation.HORIZONTAL, 2, 0, 0));
@@ -115,7 +102,6 @@ class BoardTest {
         assertTrue(board.isEmpty(0, 0));
     }
 
-    /** An invalid moveVehicle leaves the board exactly as it was. */
     @Test
     void failedMoveKeepsBoardUnchanged() {
         board.addVehicle(new Vehicle('C', Orientation.HORIZONTAL, 2, 0, 0));
@@ -127,17 +113,15 @@ class BoardTest {
         assertNotNull(board.getVehicle('C'));
     }
 
-    /** The board is ready for play only when both heroes are on it. */
     @Test
     void readyForPlayNeedsBothHeroes() {
-        assertEquals(2, board.problemsForPlay().size());
+        assertFalse(board.isReadyForPlay());
         board.addVehicle(new Vehicle('A', Orientation.HORIZONTAL, 2, 0, 0));
         assertFalse(board.isReadyForPlay());
         board.addVehicle(new Vehicle('B', Orientation.HORIZONTAL, 2, 1, 0));
         assertTrue(board.isReadyForPlay());
     }
 
-    /** A copy is independent of the original. */
     @Test
     void copyIsIndependent() {
         board.addVehicle(new Vehicle('C', Orientation.HORIZONTAL, 2, 0, 0));
@@ -149,13 +133,11 @@ class BoardTest {
         assertEquals(1, copy.getVehicle('C').getCol());
     }
 
-    /** The vehicle list cannot be changed from outside. */
     @Test
     void vehiclesViewIsReadOnly() {
         assertThrows(UnsupportedOperationException.class, () -> board.getVehicles().clear());
     }
 
-    /** toString draws the grid row by row. */
     @Test
     void toStringDrawsGrid() {
         Board small = new Board(2, 3);
